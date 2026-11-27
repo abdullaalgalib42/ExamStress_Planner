@@ -13,3 +13,9 @@ public:
     string course;   
     int daysLeft;    
 };
+
+class Action {
+public:
+    string type;     
+    Task task;       
+};
