@@ -221,3 +221,98 @@ public:
         }
     }
 };
+int main() {
+    MinHeap deadlineHeap;
+    UndoStack historyStack;
+    StudyGraph syllabusGraph;
+
+    int choice;
+
+    while (true) {
+        cout << "   EXAM STRESS-FREE PLANNER (CSE 2103)\n";
+        cout << "1. Add New Deadline (Task)\n";
+        cout << "2. Complete Most Urgent Task\n";
+        cout << "3. View All Pending Deadlines\n";
+        cout << "4. Undo Last Task Action\n";
+        cout << "5. Add Topic Prerequisite (Graph Edge)\n";
+        cout << "6. Get Recommended Study Sequence\n";
+        cout << "0. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        if (cin.fail()) {
+            cin.clear();
+            cin.ignore(1000, '\n');
+            cout << "[Error] Invalid input! Please enter a number.\n";
+            continue;
+        }
+
+        if (choice == 0) {
+            cout << "Exiting...\n";
+            break;
+        }
+
+        switch (choice) {
+            case 1: {
+                Task t;
+                cin.ignore();
+                cout << "Enter Course Code : ";
+                getline(cin, t.course);
+                cout << "Enter Task Name : ";
+                getline(cin, t.name);
+                cout << "Enter Days Left: ";
+                cin >> t.daysLeft;
+
+                if (deadlineHeap.insert(t)) {
+                    historyStack.push("ADD", t);
+                    cout << "Task added successfully!\n";
+                }
+                break;
+            }
+            case 2: {
+                Task completed;
+                if (deadlineHeap.extractMin(completed)) {
+                    historyStack.push("COMPLETE", completed);
+                    cout << "Completed Urgent Task: [" << completed.course << "] " 
+                         << completed.name << "!\n";
+                }
+                break;
+            }
+            case 3: {
+                deadlineHeap.traverse();
+                break;
+            }
+            case 4: {
+                Action last;
+                if (historyStack.pop(last)) {
+                    if (last.type == "ADD") {
+                        deadlineHeap.deleteByName(last.task.name);
+                        cout << "Undo Successful: Removed recently added task '" << last.task.name << "'.\n";
+                    } else if (last.type == "COMPLETE") {
+                        deadlineHeap.insert(last.task);
+                        cout << "Undo Successful: Restored task '" << last.task.name << "'.\n";
+                    }
+                } else {
+                    cout << "[Error] Nothing to undo (Stack Underflow)!\n";
+                }
+                break;
+            }
+            case 5: {
+                string u, v;
+                cin.ignore();
+                cout << "Enter Prerequisite Topic (Must read first): ";
+                getline(cin, u);
+                cout << "Enter Target Topic (Read after prerequisite): ";
+                getline(cin, v);
+                syllabusGraph.addEdge(u, v);
+                break;
+            }
+            case 6: {
+                syllabusGraph.getStudySequence();
+                break;
+            }
+            default:
+                cout << "[Error] Invalid choice! Try again.\n";
+        }
+    }
+}
