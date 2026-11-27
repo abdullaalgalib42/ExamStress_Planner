@@ -120,3 +120,32 @@ public:
         }
     }
 };
+class UndoStack {
+private:
+    Action arr[MAX_HISTORY];
+    int top;
+
+public:
+    UndoStack() {
+        top = -1;
+    }
+
+    void push(string actionType, Task t) {
+        if (top >= MAX_HISTORY - 1) {
+            cout << "[Warning] Undo history full!\n";
+            return;
+        }
+        top++;
+        arr[top].type = actionType;
+        arr[top].task = t;
+    }
+
+    bool pop(Action &lastAction) {
+        if (top < 0) {
+            return false; 
+        }
+        lastAction = arr[top];
+        top--;
+        return true;
+    }
+};
