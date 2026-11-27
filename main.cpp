@@ -149,3 +149,75 @@ public:
         return true;
     }
 };
+class StudyGraph {
+private:
+    string topics[MAX_TOPICS];
+    int adj[MAX_TOPICS][MAX_TOPICS];
+    int topicCount;
+
+    int getOrAddTopic(string name) {
+        for (int i = 0; i < topicCount; i++) {
+            if (topics[i] == name) return i;
+        }
+        if (topicCount < MAX_TOPICS) {
+            topics[topicCount] = name;
+            return topicCount++;
+        }
+        return -1;
+    }
+
+    void dfs(int node, bool visited[], int topoStack[], int &stackTop) {
+        visited[node] = true;
+
+        for (int i = 0; i < topicCount; i++) {
+            if (adj[node][i] == 1 && !visited[i]) {
+                dfs(i, visited, topoStack, stackTop);
+            }
+        }
+        topoStack[++stackTop] = node;
+    }
+
+public:
+
+    StudyGraph() {
+        topicCount = 0;
+        for (int i = 0; i < MAX_TOPICS; i++) {
+            for (int j = 0; j < MAX_TOPICS; j++) {
+                adj[i][j] = 0;
+            }
+        }
+    }
+
+    void addEdge(string prereq, string nextTopic) {
+        int u = getOrAddTopic(prereq);
+        int v = getOrAddTopic(nextTopic);
+        if (u != -1 && v != -1) {
+            adj[u][v] = 1;
+            cout << "Added Prerequisite: '" << prereq << "' must be studied before '" << nextTopic << "'.\n";
+        }
+    }
+
+    void getStudySequence() {
+        if (topicCount == 0) {
+            cout << "No study topics added yet!\n";
+            return;
+        }
+
+        bool visited[MAX_TOPICS] = {false};
+        int topoStack[MAX_TOPICS];
+        int stackTop = -1;
+
+        for (int i = 0; i < topicCount; i++) {
+            if (!visited[i]) {
+                dfs(i, visited, topoStack, stackTop);
+            }
+        }
+
+        cout << "\n--- Recommended Study Sequence ---\n";
+        int step = 1;
+        while (stackTop >= 0) {
+            int topicIndex = topoStack[stackTop--];
+            cout << "Step " << step++ << ": " << topics[topicIndex] << "\n";
+        }
+    }
+};
